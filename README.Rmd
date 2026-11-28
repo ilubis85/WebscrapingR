@@ -1,0 +1,22 @@
+---
+title: "Tutorial Web Scrapping dan Teks Mining " 
+author: "Muhammad I. Lubis (ilubis85@gmail.com)"
+output: github_document
+link-citations: yes
+always_allow_html: true
+---
+
+<!-- README.md is generated from README.Rmd. Please edit that file -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.path = "man/figures/README-",
+  out.width = "100%"
+)
+```
+
+<!-- badges: start -->
+
+<!-- badges: end -->
