@@ -44,7 +44,13 @@ Itulah beberapa contoh jenis analisis yang dapat dilakukan menggunakan data web 
 
 
 ## III. Apakah web scraping legal?
-Pertanyaan yang sering muncul adalah apakah kegiatan web scraping legal atau tidak. Legalitas dan kepatuhan web scraping bergantung pada yurisdiksi, ketentuan penggunaan situs, hak cipta, perlindungan data, serta cara dan tujuan data digunakan. Informasi yang dapat diakses publik tidak secara otomatis berarti bebas untuk dikumpulkan, disimpan, didistribusikan, atau digunakan kembali tanpa batas.
+Pertanyaan yang sering muncul adalah apakah kegiatan web scraping legal atau tidak? 
+
+Jawabannya adalah :
+
+**Legalitas dan kepatuhan web scraping bergantung pada yurisdiksi, ketentuan penggunaan situs, hak cipta, perlindungan data, serta cara dan tujuan data digunakan. Informasi yang dapat diakses publik tidak secara otomatis berarti bebas untuk dikumpulkan, disimpan, didistribusikan, atau digunakan kembali tanpa batas**.
+
+Jadi cek kembali apa yang akan Anda scrapping, pastikan prosesnya Halalan Thoyyiban :)
 
 ```{r, out.width='70%', fig.align='center', fig.cap='Mitos terkait web scraping', echo=FALSE, warning=FALSE}
 knitr::include_graphics('D:/6_Software/myRpakcages/WebscrapingR/docs/Webscraping_legal.jpg')
@@ -194,4 +200,212 @@ data <- WebscrapingR::scrape_url(url = myurl, media = "Detik.com",
                                  text_selector = "p")
 data
 ```
+*Saat melakukan web scraping pada isi berita, seringkali kita menemui tautan-tautan yang tidak terkait dengan konten berita tersebut. **Menghapus tautan-tautan semacam itu bisa menjadi tantangan dalam web scraping**. Sebab, tautan-tautan tersebut dapat memiliki pola atau karakteristik yang berbeda-beda, sehingga menghapusnya secara otomatis menjadi sulit*.
+
+##### ii. Menulis kode untuk web scraping pada beberapa halaman situs dari website yang sama
+Dalam banyak kasus, penulisan kode web scraping untuk satu website akan serupa untuk semua halaman web yang ingin Anda scrape. Ini disebabkan oleh keseragaman struktur dan format halaman web yang konsisten di seluruh situs tersebut. Untuk melakukan web scraping dari beberapa halaman dalam satu website yang sama, Anda hanya perlu melakukan looping atau pengulangan untuk mengulangi langkah-langkah sebelumnya untuk setiap halaman.
+
+Contohnya kita akan melakukan webscraping dari dua halaman yang berasal dari website yang sama.
+```{r}
+# Untuk lebih dari satu url
+myurls <- c(
+  "https://www.detik.com/sumut/berita/d-7830139/terkam-warga-hingga-tewas-harimau-di-riau-masuk-perangkap-bbksda",
+  "https://www.detik.com/sumut/berita/d-8572557/2-orang-tewas-diterkam-harimau-di-pelalawan-ini-kata-bbksda-riau"
+)
+```
+
+Secara sederhana, pengambilan informasi dari beberapa berita bisa dilakukan melalui proses iterasi yang dikenal dengan looping. Ada beberapa cara menggunakan iterasi, salah satunya yang paling sederhana menggunakan *loop{}*
+
+```{r}
+# Gunakan looping
+# Beri penjelasan tentang looping
+# Buatkan objek untuk hasil/output
+hasil <- list()
+
+# Gunakan looping
+for (i in seq_along(myurls)) {
+  cat("Scraping URL", i, "dari", length(myurls), "\n")
+  
+  # Copy hasil
+  hasil[[i]] <- WebscrapingR::scrape_url(url = myurls[i], media = "Detik",
+                                         title_selector = ".detail__title",
+                                         date_selector = ".detail__date",
+                                         text_selector = "p")
+  # Beri jeda antar ekstraksi
+  Sys.sleep(2)
+}
+
+hasil_multiscrap <- dplyr::bind_rows(hasil)
+
+# Simpan dalam file csv
+write.csv(hasil_multiscrap, "docs/multinews.csv")
+
+# Lihat hasilnya
+hasil_multiscrap
+```
+
+##### iii. Pembersihan data hasil web scraping
+Data yang dikumpulkan melalui web scraping perlu melalui proses pembersihan sebelum analisis lebih lanjut. Pembersihan ini melibatkan penghapusan karakter khusus seperti hashtag atau simbol yang tidak diinginkan, normalisasi teks seperti mengubah semua huruf menjadi huruf kecil yang konsisten atau mengembalikan kata-kata ke bentuk dasar, penghapusan data duplikat, validasi data, penghapusan spasi, dan penghapusan kata-kata umum yang tidak memberikan makna jika digunakan sendiri, seperti 'dan', 'atau', 'dari', 'ke', dan lainnya. Daftar *stopwords* untuk bahasa Indonesia dapat di download pada [link github ini](https://github.com/masdevid/ID-Stopwords)
+
+Tahapan selanjutnya adalah membersihkan data hasil web scraping, terutama pada bagian isi berita di mana informasi yang akan dianalisis terdapat.
+```{r}
+# Bersihkan teks
+# Menggabungkan isi berita (otomatis aman meskipun ada NA)
+teks_kotor <- paste(data$text, collapse = " ")
+
+# Mengubah ke huruf kecil
+teks_bersih <- tolower(teks_kotor)
+
+# Menghapus tanda baca
+teks_bersih <- gsub("[[:punct:]]", " ", teks_bersih)
+
+# Menghapus angka
+teks_bersih <- gsub("\\d+", " ", teks_bersih)
+
+# Menghapus spasi berlebih
+teks_bersih <- gsub("\\s+", " ", teks_bersih)
+teks_bersih <- trimws(teks_bersih)
+
+# Memanggil stopwords Indonesia
+stopwords_id <- readLines("docs/id.stopwords.02.01.2016.txt", warn = FALSE)
+
+# Memisahkan teks menjadi vektor kata
+kata <- unlist(strsplit(teks_bersih, "\\s+"))
+
+# Menghapus stopwords
+kata_bersih <- kata[!kata %in% stopwords_id]
+
+# Menggabungkan kembali menjadi teks panjang
+teks_bersih <- paste(kata_bersih, collapse = " ")
+
+# Hasil akhir
+teks_bersih
+```
+## V. Beberapa contoh analisis data yang dapat dilakukan dengan menggunakan web scraping
+### a. Frequensi kata
+Dari data yang sudah bersih, kita akan menghitung seberapa sering suatu kata muncul di dalam teks tersebut.
+```{r}
+# Memisahkan teks menjadi vektor kata yang valid
+teks <- unlist(strsplit(teks_bersih, "\\s+"))
+
+# Menghapus kata kosong (jika ada)
+teks <- teks[nchar(teks) > 0]
+
+# Menghitung frekuensi
+frekuensi_kata <- table(teks)
+
+# Mengurutkan berdasarkan frekuensi menurun
+frekuensi_terurut <- sort(frekuensi_kata, decreasing = TRUE)
+
+# Menampilkan 10 kata paling sering
+kata_teratas <- head(frekuensi_terurut, 10)
+kata_teratas
+
+# Konversi ke dataframe
+kata_terbanyak <- as.data.frame(kata_teratas)
+colnames(kata_terbanyak) <- c("Kata", "Frekuensi")
+
+kata_terbanyak
+```
+Selanjutnya, kita bisa melakukan visualisasi plot untuk melihat kata yang paling sering muncul dalam teks.
+
+```{r}
+# Visualisasi 10 kata dengan frekuensi tertinggi
+barplot(
+  kata_terbanyak$Frekuensi,
+  names.arg = kata_terbanyak$Kata,
+  col = "skyblue",
+  las = 2,                     # Rotasi label agar tegak
+  cex.names = 0.8,             # Ukuran label agar muat
+  main = "Kata dengan Frekuensi Tertinggi",
+  ylab = "Frekuensi",
+  xlab = "Kata"
+)
+```
+### b. Word cloud
+Anda juga dapat membuat word cloud atau awan kata untuk memvisualisasikan atau memperlihatkan frequensi kemunculan kata-kata dalam suatu teks dengan cara yang menarik dan mudah dipahami.
+
+```{r}
+# Memuat library yang diperlukan
+library(wordcloud)
+library(RColorBrewer)
+
+# Membuat word cloud
+wordcloud(
+  words = kata_terbanyak$Kata,
+  freq = kata_terbanyak$Frekuensi,
+  scale = c(5, 0.5),
+  min.freq = 1,
+  max.words = 200,
+  random.order = FALSE,
+  colors = brewer.pal(8, "Dark2"),
+  rot.per = 0.35
+)
+```
+### c. Analisis sentimen
+Contoh analisis selanjutnya adalah analisis sentimen yang bertujuan untuk mengidentifikasi sentimen atau nada emosional yang dapat berupa sentimen positif, negatif, atau netral yang terungkap dalam teks yang telah di-scrape.
+```{r}
+# Analisis Sentimen
+# Memuat library
+library(sentimentr)
+
+# Memecah teks menjadi kalimat
+teks_kalimat <- get_sentences(teks_bersih)
+
+# Analisis sentimen
+sentiment_scores <- sentiment(teks_kalimat)
+
+# Menampilkan hasil
+print(sentiment_scores)
+```
+Skor hasil analisis sentimen mencerminkan polaritas sentimen teks, menunjukkan apakah teks memiliki sentimen positif atau negatif. Skor tersebut umumnya berupa nilai numerik yang berkisar antara nilai negatif dan nilai positif. Berikut ini interpretasi umum skor sentimen:
+
+Sentimen Positif: Jika skor sentimen mendekati 1 atau bernilai positif, itu menunjukkan bahwa teks memiliki sentimen positif. Semakin tinggi skornya, semakin kuat sentimen positifnya.
+
+Sentimen Negatif: Jika skor sentimen mendekati -1 atau bernilai negatif, itu menunjukkan bahwa teks memiliki sentimen negatif. Semakin rendah skornya, semakin kuat sentimen negatifnya.
+
+Sentimen Netral: Jika skor sentimen mendekati 0, itu mengindikasikan bahwa teks netral dan tidak memiliki sentimen positif atau negatif yang kuat.
+
+Perlu diingat bahwa berbagai pustaka atau model analisis sentimen mungkin menggunakan skala atau metode penilaian yang berbeda. Oleh karena itu, disarankan untuk merujuk pada dokumentasi atau panduan khusus dari pustaka atau model analisis sentimen yang Anda gunakan untuk interpretasi yang lebih akurat terkait skor sentimen.
+
+Selain itu, analisis sentimen tidak selalu sempurna dan dapat memiliki keterbatasan, terutama ketika menangani teks yang nuansanya atau bergantung pada konteks. Selalu merupakan praktik yang baik untuk meninjau hasilnya dan mempertimbangkan konteks yang lebih luas serta pengetahuan domain saat menginterpretasikan skor analisis sentimen.
+
+### d. Analisis konten
+Analisis konten juga dapat dilakukan pada teks yang sudah di scraping yang bertujuan untuk memeriksa isi teks atau mengektrak informasi yang dibutuhkan. Contohnya informasi produk, harga, lokasi, ulasan, dan opini. Dalam konteks konservasi KEHATI, analisis konten bisa membantu dalam mengumpulkan data seperti lokasi terjadinya konflik manusia dan harimau sebagai bahan untuk mitigasi konflik. Sebagai contoh, kita akan melakukan ekstraksi lokasi dimana konflik terjadi.
+
+Pertama kali kita perlu membuat dataframe yang berisi dua suku kata dari konten berita yang diekstrak
+```{r}
+# Analisis konten
+library(dplyr)
+library(tidyr)
+library(tidytext)
+library(stringdist)
+
+# Konversi teks menjadi data frame
+df <- data.frame(text = teks_bersih[1])
+
+# Tokenisasi menjadi n-gram 1–2
+teks_suku_kata <- df %>% 
+  unnest_tokens(term, text, token = "ngrams", n = 1) %>% 
+  distinct()
+
+head(teks_suku_kata, 10)
+```
+Setelah itu, kita perlu membuat keywords yang berisi nama desa yang ingin dicari pada teks. Lalu mencari keywords yang dibuat pada list data yang berisi dua suku kata sebelumnya.
+
+```{r}
+# Ekstraksi nama desa
+list_prov <- c('riau', 'sumatera utara', 'lampung')
+
+lokasi_teks <- tidyr::crossing(teks_suku_kata, list_prov) %>% 
+  mutate(kesamaan = stringsim(term, list_prov)) %>% 
+  filter(kesamaan >= 0.8)
+
+lokasi_teks
+```
+
+Beberapa contoh di atas tentunya merupakan contoh sederhana karena untuk mendapatkan informasi yang lebih terperinci dan akurat dari artikel yang tidak terstruktur, diperlukan analisis dan proses yang lebih kompleks. Beragam tantangan juga muncul, seperti ketidakkonsistenan unit (cth: seribu, 1000, 1K), kesalahan penulisan nama tempat oleh penulis artikel (Tapaktuan menjadi Tapak tuan), dan gangguan dari tautan-tautan yang terekam saat web-scraping.
+
+Namun, secara umum, dengan melakukan web scraping dan teks mining, Anda dapat memperoleh data dan informasi penting tanpa harus pergi ke lapangan atau mengeluarkan biaya tambahan selain biaya listrik dan internet :)
+
 
