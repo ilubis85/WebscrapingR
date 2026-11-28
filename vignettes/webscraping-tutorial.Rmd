@@ -1,0 +1,39 @@
+---
+title: "Web Scraping and Text Mining Using R"
+author: "Muhammad Irfansyah Lubis"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Web Scraping and Text Mining Using R}
+  %\VignetteEngine{knitr::rmarkdown}
+  \usepackage[utf8]{inputenc}
+---
+## I. Apa itu web scrapping
+Berdasarkan halaman [Wikipedia](https://en.wikipedia.org/wiki/Web_scraping), web scraping merujuk pada proses ekstraksi data secara otomatis dari situs web. Dengan menggunakan beberapa baris *scripts*  web scraping memungkinkan pengguna untuk mengambil dan menguraikan halaman HTML atau data terstruktur lainnya dari situs web, serta mengekstrak informasi yang diinginkan. Dengan web scraping, pengguna dapat mengumpulkan data dari berbagai halaman web, mengubahnya ke dalam format yang lebih terstruktur, dan kemudian melakukan analisis atau menggunakan data tersebut untuk berbagai tujuan.
+
+## II. Apa tujuan atau kegunaan dari web scraping?
+Web scraping adalah proses ekstraksi data dari situs web. Setelah data dikumpulkan melalui web scraping, data tersebut dapat dianalisis dalam berbagai cara tergantung pada jenis data dan tujuan analisis. Berikut adalah beberapa jenis analisis umum yang dapat dilakukan menggunakan data web scraping:
+
+1. Analisis Sentimen: Web scraping dapat digunakan untuk mengumpulkan data dari platform media sosial, situs ulasan, atau artikel berita, yang kemudian dapat dianalisis untuk menentukan sentimen terhadap produk, merek, atau topik tertentu. Teknik analisis sentimen dapat membantu mengidentifikasi sentimen positif, negatif, atau netral yang terungkap dalam data yang di-scraper.
+
+2. Riset Pasar: Web scraping dapat digunakan untuk mengumpulkan data tentang harga, fitur produk, ulasan pelanggan, atau informasi pesaing dari situs e-commerce. Data ini dapat digunakan untuk tujuan riset pasar seperti pemantauan harga, analisis tren, atau mengidentifikasi kesenjangan di pasar.
+
+3. Analisis Konten: Web scraping dapat digunakan untuk mengekstraksi data teks dari situs web, seperti artikel berita, pos blog, atau diskusi forum. Data ini dapat dianalisis menggunakan teknik seperti pemrosesan bahasa alami (natural language processing/NLP) untuk mengidentifikasi pola, topik, atau kata kunci yang menarik. Analisis konten dapat digunakan untuk tujuan riset, pemantauan tren, atau memahami pendapat pelanggan.
+
+4. Analisis Jaringan Sosial: Web scraping dapat digunakan untuk mengumpulkan data dari platform media sosial atau komunitas online. Data ini dapat digunakan untuk analisis jaringan sosial, yang melibatkan pemeriksaan hubungan antara individu, kelompok, atau organisasi. Analisis jaringan sosial dapat memberikan wawasan tentang aliran informasi, pengaruh, atau dinamika komunitas.
+
+5. Visualisasi Data: Data hasil web scraping dapat divisualisasikan menggunakan berbagai alat dan teknik. Visualisasi dapat membantu mengidentifikasi pola, tren, atau anomali dalam data. Representasi visual seperti grafik, diagram, atau peta dapat memudahkan interpretasi dan komunikasi wawasan yang diperoleh dari data yang di-scraper.
+
+6. Pembelajaran Mesin dan Pemodelan Prediktif: Data hasil web scraping dapat menjadi sumber daya berharga untuk melatih model pembelajaran mesin atau membangun model prediktif. Dengan mengumpulkan jumlah data yang besar, termasuk fitur-fitur yang menarik, web scraping memungkinkan pengembangan model yang dapat memprediksi hasil, mengklasifikasikan data, atau memberikan rekomendasi.
+
+7. Analisis Kompetitif: Web scraping dapat digunakan untuk mengumpulkan data tentang situs web pesaing, daftar produk, informasi harga, atau strategi pemasaran. Data ini dapat memberikan wawasan tentang posisi pasar, penawaran pesaing, atau strategi penetapan harga, membantu bisnis membuat keputusan yang terinformasi dan mendapatkan keunggulan kompetitif.
+
+Itulah beberapa contoh jenis analisis yang dapat dilakukan menggunakan data web scraping. Kemungkinannya sangat luas, dan teknik analisis yang digunakan secara spesifik
+
+
+## III. Apakah web scraping legal?
+Pertanyaan yang sering muncul adalah apakah kegiatan web scraping legal atau tidak. Legalitas dan kepatuhan web scraping bergantung pada yurisdiksi, ketentuan penggunaan situs, hak cipta, perlindungan data, serta cara dan tujuan data digunakan. Informasi yang dapat diakses publik tidak secara otomatis berarti bebas untuk dikumpulkan, disimpan, didistribusikan, atau digunakan kembali tanpa batas.
+
+```{r, out.width='70%', fig.align='center', fig.cap='Mitos terkait web scraping', echo=FALSE, warning=FALSE}
+knitr::include_graphics('D:/6_Software/myRpakcages/WebscrapingR/docs/Webscraping_legal.jpg')
+```
