@@ -293,7 +293,8 @@ dari website yang sama.
 # Untuk lebih dari satu url
 myurls <- c(
   "https://www.detik.com/sumut/berita/d-7830139/terkam-warga-hingga-tewas-harimau-di-riau-masuk-perangkap-bbksda",
-  "https://www.detik.com/sumut/berita/d-8572557/2-orang-tewas-diterkam-harimau-di-pelalawan-ini-kata-bbksda-riau"
+  "https://www.detik.com/sumut/berita/d-8572557/2-orang-tewas-diterkam-harimau-di-pelalawan-ini-kata-bbksda-riau",
+  "https://news.detik.com/berita/d-4627423/harimau-sumatera-yang-resahkan-warga-ditangkap-di-padang-lawas-sumut"
 )
 ```
 
@@ -320,8 +321,9 @@ for (i in seq_along(myurls)) {
   # Beri jeda antar ekstraksi
   Sys.sleep(2)
 }
-#> Scraping URL 1 dari 2 
-#> Scraping URL 2 dari 2
+#> Scraping URL 1 dari 3 
+#> Scraping URL 2 dari 3 
+#> Scraping URL 3 dari 3
 
 hasil_multiscrap <- dplyr::bind_rows(hasil)
 
@@ -330,11 +332,12 @@ write.csv(hasil_multiscrap, "docs/multinews.csv")
 
 # Lihat hasilnya
 hasil_multiscrap
-#> # A tibble: 2 × 5
+#> # A tibble: 3 × 5
 #>   media url                                                    title date  text 
 #>   <chr> <chr>                                                  <chr> <chr> <chr>
 #> 1 Detik https://www.detik.com/sumut/berita/d-7830139/terkam-w… Terk… Sela… "See…
 #> 2 Detik https://www.detik.com/sumut/berita/d-8572557/2-orang-… 2 Or… Seni… "Dua…
+#> 3 Detik https://news.detik.com/berita/d-4627423/harimau-sumat… Hari… Rabu… "\r …
 ```
 
 ##### iii. Pembersihan data hasil web scraping
@@ -475,6 +478,12 @@ wordcloud(
   colors = brewer.pal(8, "Dark2"),
   rot.per = 0.35
 )
+#> Warning in wordcloud(words = kata_terbanyak$Kata, freq =
+#> kata_terbanyak$Frekuensi, : genman could not be fit on page. It will not be
+#> plotted.
+#> Warning in wordcloud(words = kata_terbanyak$Kata, freq =
+#> kata_terbanyak$Frekuensi, : bbksda could not be fit on page. It will not be
+#> plotted.
 ```
 
 <img src="man/figures/README-unnamed-chunk-11-1.png" alt="" width="100%" />
@@ -578,23 +587,24 @@ head(teks_suku_kata, 10)
 #> 10      riau
 ```
 
-Setelah itu, kita perlu membuat keywords yang berisi nama desa yang
-ingin dicari pada teks. Lalu mencari keywords yang dibuat pada list data
-yang berisi dua suku kata sebelumnya.
+Setelah itu, kita perlu membuat keywords yang berisi kata yang ingin
+dicari pada teks. Lalu mencari keywords yang dibuat pada list data yang
+berisi satu suku kata sebelumnya.
 
 ``` r
-# Ekstraksi nama desa
-list_prov <- c('riau', 'sumatera utara', 'lampung')
+# Ekstraksi teks
+list_teks <- c('tewas', 'mati', 'meninggal')
 
-lokasi_teks <- tidyr::crossing(teks_suku_kata, list_prov) %>% 
-  mutate(kesamaan = stringsim(term, list_prov)) %>% 
+ekstrak_teks <- tidyr::crossing(teks_suku_kata, list_teks ) %>% 
+  mutate(kesamaan = stringsim(term, list_teks)) %>% 
   filter(kesamaan >= 0.8)
 
-lokasi_teks
-#> # A tibble: 1 × 3
-#>   term  list_prov kesamaan
-#>   <chr> <chr>        <dbl>
-#> 1 riau  riau             1
+ekstrak_teks
+#> # A tibble: 2 × 3
+#>   term      list_teks kesamaan
+#>   <chr>     <chr>        <dbl>
+#> 1 meninggal meninggal        1
+#> 2 tewas     tewas            1
 ```
 
 Beberapa contoh di atas tentunya merupakan contoh sederhana karena untuk

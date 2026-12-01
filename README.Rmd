@@ -210,7 +210,8 @@ Contohnya kita akan melakukan webscraping dari dua halaman yang berasal dari web
 # Untuk lebih dari satu url
 myurls <- c(
   "https://www.detik.com/sumut/berita/d-7830139/terkam-warga-hingga-tewas-harimau-di-riau-masuk-perangkap-bbksda",
-  "https://www.detik.com/sumut/berita/d-8572557/2-orang-tewas-diterkam-harimau-di-pelalawan-ini-kata-bbksda-riau"
+  "https://www.detik.com/sumut/berita/d-8572557/2-orang-tewas-diterkam-harimau-di-pelalawan-ini-kata-bbksda-riau",
+  "https://news.detik.com/berita/d-4627423/harimau-sumatera-yang-resahkan-warga-ditangkap-di-padang-lawas-sumut"
 )
 ```
 
@@ -391,17 +392,17 @@ teks_suku_kata <- df %>%
 
 head(teks_suku_kata, 10)
 ```
-Setelah itu, kita perlu membuat keywords yang berisi nama desa yang ingin dicari pada teks. Lalu mencari keywords yang dibuat pada list data yang berisi dua suku kata sebelumnya.
+Setelah itu, kita perlu membuat keywords yang berisi kata yang ingin dicari pada teks. Lalu mencari keywords yang dibuat pada list data yang berisi satu suku kata sebelumnya.
 
 ```{r}
-# Ekstraksi nama desa
-list_prov <- c('riau', 'sumatera utara', 'lampung')
+# Ekstraksi teks
+list_teks <- c('tewas', 'mati', 'meninggal')
 
-lokasi_teks <- tidyr::crossing(teks_suku_kata, list_prov) %>% 
-  mutate(kesamaan = stringsim(term, list_prov)) %>% 
+ekstrak_teks <- tidyr::crossing(teks_suku_kata, list_teks ) %>% 
+  mutate(kesamaan = stringsim(term, list_teks)) %>% 
   filter(kesamaan >= 0.8)
 
-lokasi_teks
+ekstrak_teks
 ```
 
 Beberapa contoh di atas tentunya merupakan contoh sederhana karena untuk mendapatkan informasi yang lebih terperinci dan akurat dari artikel yang tidak terstruktur, diperlukan analisis dan proses yang lebih kompleks. Beragam tantangan juga muncul, seperti ketidakkonsistenan unit (cth: seribu, 1000, 1K), kesalahan penulisan nama tempat oleh penulis artikel (Tapaktuan menjadi Tapak tuan), dan gangguan dari tautan-tautan yang terekam saat web-scraping.
